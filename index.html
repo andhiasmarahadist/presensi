@@ -305,13 +305,15 @@
 
     <template id="tpl-guru-absen">
         <div class="section-screen">
-            <div class="flex justify-between items-center mb-6">
+            <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
                 <div>
                     <h1 class="text-2xl font-bold text-gray-800">Absensi Harian</h1>
                     <p class="text-gray-500 text-sm mt-1">Input, pantau, dan edit kehadiran siswa</p>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="window.konfirmasiHapusSemuaAbsen()" class="btn btn-outline text-danger text-sm border-red-200 hover:bg-red-50"><i class="fas fa-trash-alt"></i> Reset</button>
+                <!-- Peningkatan: Penambahan Tombol Hapus Filter -->
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="window.bukaModalHapusAbsenFilter()" class="btn btn-outline text-danger text-sm border-red-200 hover:bg-red-50"><i class="fas fa-filter text-red-500 mr-1"></i> Hapus Filter</button>
+                    <button onclick="window.konfirmasiHapusSemuaAbsen()" class="btn btn-outline text-danger text-sm border-red-200 hover:bg-red-50" title="Hapus seluruh data Absensi"><i class="fas fa-trash-alt"></i> Reset All</button>
                     <button onclick="window.bukaModalOpsiAbsen()" class="btn btn-primary text-sm"><i class="fas fa-clipboard-user"></i> Input Baru</button>
                 </div>
             </div>
@@ -518,7 +520,7 @@
         <div class="modal-content p-6 text-center">
             <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fas fa-exclamation-triangle"></i></div>
             <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi</h3>
-            <p class="text-gray-500 text-sm mb-6" id="confirm-msg">Apakah Anda yakin?</p>
+            <p class="text-gray-500 text-sm mb-6 whitespace-pre-line" id="confirm-msg">Apakah Anda yakin?</p>
             <div id="confirm-input-area" class="hidden mb-6 flex items-center justify-center gap-2">
                 <input type="checkbox" id="confirm-checkbox" class="w-5 h-5 cursor-pointer accent-red-500">
                 <label for="confirm-checkbox" class="text-sm font-medium text-gray-700 cursor-pointer">Saya yakin ingin melanjutkan</label>
@@ -587,6 +589,33 @@
         </div>
     </div>
 
+    <div id="modal-hapus-absen-filter" class="modal-overlay">
+        <div class="modal-content p-6 max-w-md">
+            <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-trash-alt text-red-500 mr-2"></i> Hapus Presensi</h2>
+            <p class="text-sm text-gray-500 mb-4">Pilih filter data presensi yang ingin dihapus. Kosongkan filter jika Anda tidak ingin menggunakan kriteria tersebut.</p>
+            
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Ajaran</label>
+                    <select id="hapus-filter-ta" class="input-field cursor-pointer"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                    <select id="hapus-filter-kelas" class="input-field cursor-pointer"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                    <input type="date" id="hapus-filter-tanggal" class="input-field">
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-3 pt-4 border-t">
+                <button type="button" onclick="window.tutupModal('modal-hapus-absen-filter')" class="btn btn-outline">Batal</button>
+                <button onclick="window.konfirmasiProsesHapusFilter()" class="btn btn-danger"><i class="fas fa-trash mr-2"></i> Hapus Data</button>
+            </div>
+        </div>
+    </div>
+
     <div id="modal-absen-sekaligus" class="modal-overlay"><div class="modal-content p-0 max-w-4xl flex flex-col h-[80vh]"><div class="p-4 border-b flex justify-between items-center bg-gray-50"><h2 class="font-bold text-gray-800"><i class="fas fa-users text-primary mr-2"></i> Input Sekaligus</h2><button onclick="window.tutupModal('modal-absen-sekaligus')" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button></div><div class="flex-1 overflow-auto p-4 bg-white"><div class="table-container"><table class="w-full text-sm"><thead class="sticky top-0 bg-gray-50 z-10 shadow-sm"><tr><th>No</th><th>Nama</th><th class="text-center w-64">Status</th></tr></thead><tbody id="tbody-input-sekaligus"></tbody></table></div></div><div class="p-4 border-t bg-gray-50"><button onclick="window.simpanAbsenSekaligus()" class="btn btn-primary w-full py-3 shadow-lg"><i class="fas fa-save mr-2"></i> Simpan Semua</button></div></div></div>
     
     <div id="modal-absen-satupersatu" class="modal-overlay"><div class="modal-content p-0 bg-transparent shadow-none w-11/12 max-w-4xl relative"><button onclick="window.batalAbsenSatuPersatu()" class="absolute -top-4 -right-4 w-10 h-10 bg-white rounded-full text-gray-800 shadow-xl z-50 flex items-center justify-center hover:bg-gray-100"><i class="fas fa-times"></i></button><div class="bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row"><div class="w-full md:w-2/5 bg-gray-100 p-4 flex items-center justify-center min-h-[300px]"><img id="swipe-foto" src="" class="w-full h-auto max-h-[400px] object-cover rounded-xl shadow-md border-4 border-white"></div><div class="w-full md:w-3/5 p-6 md:p-8 flex flex-col justify-center bg-white relative"><div class="absolute top-4 right-6 text-sm font-bold text-gray-400 bg-gray-100 px-3 py-1 rounded-full" id="swipe-counter">1/30</div><div class="mb-8 mt-4 md:mt-0"><h2 id="swipe-nama" class="text-3xl font-bold text-gray-800 mb-1 leading-tight">Nama</h2><p id="swipe-panggilan" class="text-lg text-primary font-medium mb-4">"Panggilan"</p><div class="grid grid-cols-2 gap-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-100"><div><span class="block text-xs text-gray-400 uppercase">NISN</span><strong id="swipe-nisn" class="text-gray-800">12345</strong></div><div><span class="block text-xs text-gray-400 uppercase">Kelas</span><strong id="swipe-kelas" class="text-gray-800">XA</strong></div></div></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3"><button onclick="window.catatSatu('Hadir')" class="btn py-4 flex flex-col items-center gap-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 border border-emerald-200"><i class="fas fa-check-circle text-2xl"></i> Hadir</button><button onclick="window.catatSatu('Sakit')" class="btn py-4 flex flex-col items-center gap-2 bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-200"><i class="fas fa-procedures text-2xl"></i> Sakit</button><button onclick="window.catatSatu('Izin')" class="btn py-4 flex flex-col items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-700 border border-amber-200"><i class="fas fa-envelope-open-text text-2xl"></i> Izin</button><button onclick="window.catatSatu('Alpha')" class="btn py-4 flex flex-col items-center gap-2 bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-200"><i class="fas fa-times-circle text-2xl"></i> Alpha</button></div></div></div></div></div>
@@ -650,17 +679,14 @@
         let swipeIndex = 0; let hasilSwipe = [];
 
         /* ==========================================================
-           FORMATTER TAHUN AJARAN - INI SOLUSI ERROR ANDA
-           Menghilangkan '/' di Database, memformatnya di UI
+           FORMATTER TAHUN AJARAN
         ========================================================== */
         window.formatTA = (ta) => {
             if (!ta) return '-';
             ta = String(ta).trim();
-            // Jika databasenya murni 4 digit angka contoh '2627' rubah visualnya jadi '2026-2027'
             if (ta.length === 4 && !isNaN(ta)) {
                 return `20${ta.substring(0,2)}-20${ta.substring(2,4)}`;
             }
-            // Fallback: Jika di input ada karakter / rubah jadi strip saja untuk tampilan
             if (ta.length === 9 && ta.includes('/')) return ta.replace('/', '-');
             return ta;
         };
@@ -668,7 +694,6 @@
         window.unformatTA = (ta) => {
             if (!ta) return '';
             ta = String(ta).trim();
-            // Jika input formnya 2026-2027 atau 2026/2027, kita bersihkan jadi 2627 sebelum save ke database
             if (ta.length === 9 && (ta.includes('/') || ta.includes('-'))) {
                 const parts = ta.split(/[-/]/);
                 if(parts.length === 2 && parts[0].length === 4 && parts[1].length === 4) {
@@ -884,8 +909,6 @@
             
             let dbUpdated = false;
 
-            // MIGRASI OTOMATIS: Jika ada data di database (Siswa & Absen) dengan format '2026/2027', 
-            // Kita rubah secara permanen menjadi format aman '2627' agar simpan absensi tidak crash.
             stateSiswa.forEach(s => {
                 if (s.ta && (s.ta.includes('/') || s.ta.includes('-') || s.ta.length > 4)) {
                     s.ta = window.unformatTA(s.ta);
@@ -898,18 +921,15 @@
                     a.ta = window.unformatTA(a.ta);
                     dbUpdated = true;
                 }
-                // Paksa regen ID bila format lama masih salah/memiliki slash, karena firestore membenci /
                 if (!a.id || a.id.includes('/')) {
                     a.id = `${a.tanggal}_${a.ta}_${a.kelas}`;
                     dbUpdated = true;
                 }
             });
 
-            // Menyimpan perbaikan format kembali ke Database agar terpermanen
             if (dbUpdated) {
                 await DataService.simpanSiswa(stateSiswa);
                 await DataService.simpanAbsen(stateAbsensi);
-                console.log("Sistem telah melakukan perbaikan format database agar Absensi aman!");
             }
         };
 
@@ -1006,7 +1026,6 @@
             const dlK = document.getElementById('datalist-kelas');
             if(dlK) { dlK.innerHTML = ''; window.getUnikSiswa('kelas').forEach(k => dlK.innerHTML += `<option value="${k}">`); }
             
-            // Format 2026-2027 di Datalist Input
             const dlT = document.getElementById('datalist-ta');
             if(dlT) { dlT.innerHTML = ''; window.getUnikSiswa('ta').forEach(t => dlT.innerHTML += `<option value="${window.formatTA(t)}">`); }
 
@@ -1081,7 +1100,6 @@
 
         window.simpanSiswa = async () => {
             const oldNisn = document.getElementById('fs-old-nisn').value;
-            // Unformat TA (misal 2026-2027 otomatis dirubah ke 2627 sebelum save ke database)
             const rawTA = document.getElementById('fs-ta').value;
             
             const data = {
@@ -1338,6 +1356,68 @@
             }, true);
         };
 
+        // --- PENINGKATAN: Logika Hapus Absen dengan Filter ---
+        window.bukaModalHapusAbsenFilter = () => {
+            const selTA = document.getElementById('hapus-filter-ta'); 
+            const selK = document.getElementById('hapus-filter-kelas');
+            
+            selTA.innerHTML = '<option value="">-- Semua Tahun Ajaran --</option>'; 
+            selK.innerHTML = '<option value="">-- Semua Kelas --</option>'; 
+            
+            // Ambil data unik yang ada di database absensi saat ini saja
+            const uniqueTAs = [...new Set(stateAbsensi.map(a => a.ta))].filter(Boolean);
+            const uniqueKelas = [...new Set(stateAbsensi.map(a => a.kelas))].filter(Boolean);
+
+            uniqueTAs.forEach(t => { selTA.innerHTML += `<option value="${t}">${window.formatTA(t)}</option>`; });
+            uniqueKelas.forEach(k => { selK.innerHTML += `<option value="${k}">${k}</option>`; });
+            
+            document.getElementById('hapus-filter-tanggal').value = ''; 
+            
+            window.bukaModal('modal-hapus-absen-filter');
+        };
+
+        window.konfirmasiProsesHapusFilter = () => {
+            const ta = document.getElementById('hapus-filter-ta').value;
+            const kelas = document.getElementById('hapus-filter-kelas').value;
+            const tgl = document.getElementById('hapus-filter-tanggal').value;
+
+            if (!ta && !kelas && !tgl) {
+                window.showToast("Silakan pilih minimal satu filter!", "warning");
+                return;
+            }
+
+            let msg = "Anda yakin ingin menghapus data presensi dengan kriteria:\n";
+            if (ta) msg += `- TA: ${window.formatTA(ta)}\n`;
+            if (kelas) msg += `- Kelas: ${kelas}\n`;
+            if (tgl) msg += `- Tanggal: ${tgl}\n`;
+
+            window.konfirmasi(msg, async () => {
+                const originalLength = stateAbsensi.length;
+                
+                // Pertahankan data yang TIDAK COCOK dengan semua filter yang dipilih
+                stateAbsensi = stateAbsensi.filter(a => {
+                    const matchTA = ta ? a.ta === ta : true;
+                    const matchKelas = kelas ? a.kelas === kelas : true;
+                    const matchTgl = tgl ? a.tanggal === tgl : true;
+                    
+                    return !(matchTA && matchKelas && matchTgl);
+                });
+
+                const deletedCount = originalLength - stateAbsensi.length;
+
+                if (deletedCount > 0) {
+                    await DataService.simpanAbsen(stateAbsensi);
+                    window.tutupModal('modal-hapus-absen-filter');
+                    window.renderTabelAbsen();
+                    window.showToast(`${deletedCount} record kelas berhasil dihapus!`, "success");
+                } else {
+                    window.showToast("Tidak ada data presensi yang cocok dengan filter tersebut.", "info");
+                    window.tutupModal('modal-hapus-absen-filter');
+                }
+            });
+        };
+        // -----------------------------------------------------
+
         window.renderFilterLaporan = () => {
             const lapK = document.getElementById('lap-kelas'); const lapT = document.getElementById('lap-ta');
             if(!lapK) return;
@@ -1415,7 +1495,6 @@
                 const mapel = document.getElementById('pdf-mapel').value;
                 const kelas = document.getElementById('lap-kelas').value || 'Semua Kelas';
                 const smt = document.getElementById('pdf-smt').value;
-                // Memformat TA untuk laporan PDF
                 const taVal = document.getElementById('lap-ta').value;
                 const ta = taVal ? window.formatTA(taVal) : 'Semua TA';
 
@@ -1472,117 +1551,89 @@
                 doc.setFont("helvetica", "normal");
                 doc.text(`NIP. ${document.getElementById('pdf-guru-nip').value}`, pageWidth - 100, y+110, {align: "center"});
                 
-                doc.save("Laporan_Absensi_Lengkap.pdf");
-                window.showToast("PDF berhasil diunduh!", "success");
-            } catch (e) {
-                console.error("Gagal cetak PDF:", e);
-                window.showToast("Terjadi kesalahan saat memproses PDF", "error");
+                doc.save("Laporan_Presensi.pdf");
+            } catch (err) {
+                console.error(err);
+                window.showToast("Gagal memuat beberapa gambar (Kop/TTD). Pastikan URL gambar aktif atau internet lancar.", "error");
             }
         };
 
         window.renderRekapSiswa = () => {
             if(!currentUser) return;
-            const ava = currentUser.foto || `https://api.dicebear.com/9.x/bottts/svg?seed=${currentUser.nisn}`;
+            const s = currentUser;
+            let ava = s.foto || `https://api.dicebear.com/9.x/bottts/svg?seed=${s.nisn}`;
             
-            if(document.getElementById('siswa-foto-besar')) document.getElementById('siswa-foto-besar').src = ava;
-            if(document.getElementById('siswa-nama-besar')) document.getElementById('siswa-nama-besar').innerText = currentUser.namaLengkap;
-            if(document.getElementById('siswa-panggilan-besar')) document.getElementById('siswa-panggilan-besar').innerText = currentUser.namaPanggilan ? `"${currentUser.namaPanggilan}"` : '';
-            if(document.getElementById('siswa-nisn-besar')) document.getElementById('siswa-nisn-besar').innerText = currentUser.nisn;
-            if(document.getElementById('siswa-nis-besar')) document.getElementById('siswa-nis-besar').innerText = currentUser.nis;
-            if(document.getElementById('siswa-kelas-besar')) document.getElementById('siswa-kelas-besar').innerText = currentUser.kelas;
-            if(document.getElementById('siswa-ta-besar')) document.getElementById('siswa-ta-besar').innerText = window.formatTA(currentUser.ta);
+            document.getElementById('siswa-foto-besar').src = ava;
+            document.getElementById('siswa-nama-besar').innerText = s.namaLengkap;
+            document.getElementById('siswa-panggilan-besar').innerText = s.namaPanggilan ? `"${s.namaPanggilan}"` : '';
+            document.getElementById('siswa-nisn-besar').innerText = s.nisn;
+            document.getElementById('siswa-nis-besar').innerText = s.nis || '-';
+            document.getElementById('siswa-kelas-besar').innerText = s.kelas;
+            document.getElementById('siswa-ta-besar').innerText = window.formatTA(s.ta);
 
-            let countH = 0, countS = 0, countI = 0, countA = 0;
-            let riwayat = [];
-
+            let flatData = [];
             stateAbsensi.forEach(a => {
-                if(a.dataAbsen) {
-                    const myAbs = a.dataAbsen.find(d => String(d.nisn) === String(currentUser.nisn));
-                    if(myAbs) {
-                        riwayat.push({ tgl: a.tanggal, status: myAbs.status });
-                        if(myAbs.status === 'Hadir') countH++;
-                        else if(myAbs.status === 'Sakit') countS++;
-                        else if(myAbs.status === 'Izin') countI++;
-                        else if(myAbs.status === 'Alpha') countA++;
-                    }
+                if(a.ta === s.ta) {
+                    const match = (a.dataAbsen||[]).find(x => String(x.nisn) === String(s.nisn));
+                    if(match) flatData.push({ tgl: a.tanggal, stat: match.status });
                 }
             });
 
-            const statHtml = `
-                <div class="glass-card p-4 text-center border-b-4 border-emerald-500">
-                    <h3 class="text-2xl font-bold text-emerald-600">${countH}</h3>
-                    <p class="text-xs font-bold text-gray-500 uppercase mt-1">Hadir</p>
-                </div>
-                <div class="glass-card p-4 text-center border-b-4 border-blue-500">
-                    <h3 class="text-2xl font-bold text-blue-600">${countS}</h3>
-                    <p class="text-xs font-bold text-gray-500 uppercase mt-1">Sakit</p>
-                </div>
-                <div class="glass-card p-4 text-center border-b-4 border-amber-500">
-                    <h3 class="text-2xl font-bold text-amber-600">${countI}</h3>
-                    <p class="text-xs font-bold text-gray-500 uppercase mt-1">Izin</p>
-                </div>
-                <div class="glass-card p-4 text-center border-b-4 border-rose-500">
-                    <h3 class="text-2xl font-bold text-rose-600">${countA}</h3>
-                    <p class="text-xs font-bold text-gray-500 uppercase mt-1">Alpha</p>
-                </div>
-            `;
-            const elStat = document.getElementById('siswa-statistik');
-            if(elStat) elStat.innerHTML = statHtml;
+            let H=0, S=0, I=0, A=0;
+            flatData.forEach(d => { if(d.stat==='Hadir')H++; else if(d.stat==='Sakit')S++; else if(d.stat==='Izin')I++; else if(d.stat==='Alpha')A++; });
+            
+            const stats = [
+                {k:'Hadir', v:H, c:'text-green-600', bg:'bg-green-100', ic:'fa-check-circle'},
+                {k:'Sakit', v:S, c:'text-blue-600', bg:'bg-blue-100', ic:'fa-procedures'},
+                {k:'Izin', v:I, c:'text-yellow-600', bg:'bg-yellow-100', ic:'fa-envelope-open-text'},
+                {k:'Alpha', v:A, c:'text-red-600', bg:'bg-red-100', ic:'fa-times-circle'}
+            ];
+            
+            document.getElementById('siswa-statistik').innerHTML = stats.map(st => `
+                <div class="glass-card p-4 text-center border-b-4 border-gray-100 flex flex-col items-center justify-center">
+                    <div class="w-10 h-10 rounded-full ${st.bg} ${st.c} flex items-center justify-center mb-2"><i class="fas ${st.ic}"></i></div>
+                    <h3 class="text-xl font-bold ${st.c}">${st.v}</h3>
+                    <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">${st.k}</p>
+                </div>`).join('');
 
-            const tbRiwayat = document.getElementById('tbody-siswa-riwayat');
-            if(tbRiwayat) {
-                tbRiwayat.innerHTML = '';
-                if(riwayat.length === 0) {
-                    tbRiwayat.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-gray-500">Belum ada riwayat absensi.</td></tr>';
-                } else {
-                    riwayat.sort((a,b) => new Date(b.tgl) - new Date(a.tgl)).slice(0, 10).forEach(r => {
-                        const bdg = r.status==='Hadir'?'bg-emerald-100 text-emerald-700':r.status==='Sakit'?'bg-blue-100 text-blue-700':r.status==='Izin'?'bg-amber-100 text-amber-700':'bg-rose-100 text-rose-700';
-                        tbRiwayat.innerHTML += `<tr>
-                            <td class="font-medium text-sm text-gray-700">${r.tgl}</td>
-                            <td><span class="px-2 py-1 rounded-md text-xs font-bold ${bdg}">${r.status}</span></td>
-                        </tr>`;
-                    });
-                }
-            }
+            const tb = document.getElementById('tbody-siswa-riwayat'); tb.innerHTML = '';
+            if(!flatData.length) { tb.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-gray-400 text-sm">Belum ada riwayat kehadiran.</td></tr>'; return; }
+            
+            flatData.sort((a,b)=>new Date(b.tgl)-new Date(a.tgl)).slice(0, 10).forEach(d => {
+                const bdg = d.stat==='Hadir'?'bg-green-100 text-green-700':d.stat==='Sakit'?'bg-blue-100 text-blue-700':d.stat==='Izin'?'bg-yellow-100 text-yellow-700':'bg-red-100 text-red-700';
+                tb.innerHTML += `<tr><td class="font-medium text-sm">${new Date(d.tgl).toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'short', year:'numeric'})}</td><td><span class="px-2 py-1 rounded text-xs font-bold ${bdg}">${d.stat}</span></td></tr>`;
+            });
         };
 
         window.renderProfilSiswaForm = () => {
             if(!currentUser) return;
             document.getElementById('profil-panggilan').value = currentUser.namaPanggilan || '';
-            const ava = currentUser.foto || `https://api.dicebear.com/9.x/bottts/svg?seed=${currentUser.nisn}`;
-            document.getElementById('profil-foto-preview').src = ava;
+            document.getElementById('profil-foto-preview').src = currentUser.foto || `https://api.dicebear.com/9.x/bottts/svg?seed=${currentUser.nisn}`;
             document.getElementById('profil-foto-base64').value = currentUser.foto || '';
         };
 
-        window.simpanProfilSiswa = async () => {
-            if(!currentUser) return;
-            const b64 = document.getElementById('profil-foto-base64').value;
-            const pgl = document.getElementById('profil-panggilan').value;
+        window.simpanFirstLogin = async () => {
+            const pang = document.getElementById('first-panggilan').value;
+            const fto = document.getElementById('first-foto-base64').value;
+            if(!pang || !fto) { window.showToast("Wajib upload foto wajah & nama panggilan", "warning"); return; }
+            
             const idx = stateSiswa.findIndex(s => String(s.nisn) === String(currentUser.nisn));
             if(idx > -1) {
-                stateSiswa[idx].foto = b64;
-                stateSiswa[idx].namaPanggilan = pgl;
-                currentUser = stateSiswa[idx];
+                stateSiswa[idx].namaPanggilan = pang; stateSiswa[idx].foto = fto; currentUser = stateSiswa[idx];
                 await DataService.simpanSiswa(stateSiswa);
-                renderMenus();
-                window.showToast("Profil berhasil diperbarui!");
+                window.tutupModal('modal-first-login');
+                renderMenus(); window.bukaHalaman('siswa-rekap'); window.showToast("Profil tersimpan! Selamat Datang.");
             }
         };
 
-        window.simpanFirstLogin = async () => {
-            if(!currentUser) return;
-            const b64 = document.getElementById('first-foto-base64').value;
-            const pgl = document.getElementById('first-panggilan').value;
+        window.simpanProfilSiswa = async () => {
             const idx = stateSiswa.findIndex(s => String(s.nisn) === String(currentUser.nisn));
             if(idx > -1) {
-                stateSiswa[idx].foto = b64;
-                stateSiswa[idx].namaPanggilan = pgl;
+                stateSiswa[idx].namaPanggilan = document.getElementById('profil-panggilan').value;
+                stateSiswa[idx].foto = document.getElementById('profil-foto-base64').value;
                 currentUser = stateSiswa[idx];
                 await DataService.simpanSiswa(stateSiswa);
-                window.tutupModal('modal-first-login');
-                renderMenus();
-                window.bukaHalaman('siswa-rekap');
-                window.showToast(`Selamat datang, ${pgl}!`);
+                window.showToast("Profil berhasil diperbarui!"); renderMenus();
             }
         };
     </script>
