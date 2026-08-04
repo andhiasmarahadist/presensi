@@ -310,7 +310,7 @@
                     <h1 class="text-2xl font-bold text-gray-800">Absensi Harian</h1>
                     <p class="text-gray-500 text-sm mt-1">Input, pantau, dan edit kehadiran siswa</p>
                 </div>
-                <!-- Peningkatan: Penambahan Tombol Hapus Filter -->
+                <!-- Tombol Hapus Filter -->
                 <div class="flex gap-2 flex-wrap">
                     <button onclick="window.bukaModalHapusAbsenFilter()" class="btn btn-outline text-danger text-sm border-red-200 hover:bg-red-50"><i class="fas fa-filter text-red-500 mr-1"></i> Hapus Filter</button>
                     <button onclick="window.konfirmasiHapusSemuaAbsen()" class="btn btn-outline text-danger text-sm border-red-200 hover:bg-red-50" title="Hapus seluruh data Absensi"><i class="fas fa-trash-alt"></i> Reset All</button>
@@ -563,7 +563,6 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tahun Ajaran *</label>
-                    <!-- Menggunakan text agar bisa menampilkan 2026-2027 -->
                     <input type="text" id="fs-ta" class="input-field" list="datalist-ta" required placeholder="Contoh: 2026-2027">
                     <datalist id="datalist-ta"></datalist>
                 </div>
@@ -589,6 +588,7 @@
         </div>
     </div>
 
+    <!-- FITUR: Hapus Absen Filter Modal -->
     <div id="modal-hapus-absen-filter" class="modal-overlay">
         <div class="modal-content p-6 max-w-md">
             <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-trash-alt text-red-500 mr-2"></i> Hapus Presensi</h2>
@@ -678,9 +678,6 @@
         let tempAbsenTgl = ''; let tempAbsenKelas = ''; let tempAbsenTA = ''; let listSiswaAbsen = [];
         let swipeIndex = 0; let hasilSwipe = [];
 
-        /* ==========================================================
-           FORMATTER TAHUN AJARAN
-        ========================================================== */
         window.formatTA = (ta) => {
             if (!ta) return '-';
             ta = String(ta).trim();
@@ -712,6 +709,7 @@
             container.appendChild(toast);
             setTimeout(() => { toast.style.animation = 'fadeOut 0.3s forwards'; setTimeout(() => toast.remove(), 300); }, 3000);
         };
+        
         window.bukaModal = (id) => document.getElementById(id).classList.add('show');
         window.tutupModal = (id) => document.getElementById(id).classList.remove('show');
         
@@ -1356,7 +1354,6 @@
             }, true);
         };
 
-        // --- PENINGKATAN: Logika Hapus Absen dengan Filter ---
         window.bukaModalHapusAbsenFilter = () => {
             const selTA = document.getElementById('hapus-filter-ta'); 
             const selK = document.getElementById('hapus-filter-kelas');
@@ -1364,7 +1361,7 @@
             selTA.innerHTML = '<option value="">-- Semua Tahun Ajaran --</option>'; 
             selK.innerHTML = '<option value="">-- Semua Kelas --</option>'; 
             
-            // Ambil data unik yang ada di database absensi saat ini saja
+            // Fetch dynamically based on active attendance DB
             const uniqueTAs = [...new Set(stateAbsensi.map(a => a.ta))].filter(Boolean);
             const uniqueKelas = [...new Set(stateAbsensi.map(a => a.kelas))].filter(Boolean);
 
@@ -1382,11 +1379,11 @@
             const tgl = document.getElementById('hapus-filter-tanggal').value;
 
             if (!ta && !kelas && !tgl) {
-                window.showToast("Silakan pilih minimal satu filter!", "warning");
+                window.showToast("Silakan pilih minimal satu kriteria filter untuk menghapus!", "warning");
                 return;
             }
 
-            let msg = "Anda yakin ingin menghapus data presensi dengan kriteria:\n";
+            let msg = "Anda yakin ingin menghapus presensi dengan kriteria:\n";
             if (ta) msg += `- TA: ${window.formatTA(ta)}\n`;
             if (kelas) msg += `- Kelas: ${kelas}\n`;
             if (tgl) msg += `- Tanggal: ${tgl}\n`;
@@ -1394,7 +1391,6 @@
             window.konfirmasi(msg, async () => {
                 const originalLength = stateAbsensi.length;
                 
-                // Pertahankan data yang TIDAK COCOK dengan semua filter yang dipilih
                 stateAbsensi = stateAbsensi.filter(a => {
                     const matchTA = ta ? a.ta === ta : true;
                     const matchKelas = kelas ? a.kelas === kelas : true;
@@ -1409,14 +1405,13 @@
                     await DataService.simpanAbsen(stateAbsensi);
                     window.tutupModal('modal-hapus-absen-filter');
                     window.renderTabelAbsen();
-                    window.showToast(`${deletedCount} record kelas berhasil dihapus!`, "success");
+                    window.showToast(`${deletedCount} data presensi kelas berhasil dihapus!`, "success");
                 } else {
                     window.showToast("Tidak ada data presensi yang cocok dengan filter tersebut.", "info");
                     window.tutupModal('modal-hapus-absen-filter');
                 }
             });
         };
-        // -----------------------------------------------------
 
         window.renderFilterLaporan = () => {
             const lapK = document.getElementById('lap-kelas'); const lapT = document.getElementById('lap-ta');
@@ -1498,110 +1493,107 @@
                 const taVal = document.getElementById('lap-ta').value;
                 const ta = taVal ? window.formatTA(taVal) : 'Semua TA';
 
-                doc.text(`Mata Pelajaran  : ${mapel}`, 40, 175);
-                doc.text(`Kelas                : ${kelas}`, 40, 190);
-                doc.text(`Semester          : ${smt}`, 380, 175);
-                doc.text(`Tahun Ajaran    : ${ta}`, 380, 190);
-                
+                doc.text(`Mata Pelajaran  : ${mapel}`, 40, 170);
+                doc.text(`Kelas           : ${kelas}`, 40, 185);
+                doc.text(`Semester        : ${smt}`, 40, 200);
+                doc.text(`Tahun Ajaran    : ${ta}`, 40, 215);
+
                 let matrix = {};
                 data.forEach(d => {
-                    if(!matrix[d.nisn]) matrix[d.nisn] = { nisn:d.nisn, nama:d.nama, jk:d.jk, H:0, S:0, I:0, A:0 };
-                    matrix[d.nisn][d.stat.charAt(0)]++;
+                    if(!matrix[d.nisn]) matrix[d.nisn] = { NISN:d.nisn, Nama:d.nama, L_P:d.jk, Hadir:0, Sakit:0, Izin:0, Alpha:0 };
+                    matrix[d.nisn][d.stat]++;
                 });
-                const tData = Object.values(matrix).map((m,i) => [i+1, m.nisn, m.nama, m.jk, m.H, m.S, m.I, m.A, m.H+m.S+m.I+m.A]);
                 
-                doc.autoTable({ 
-                    startY: 210, 
-                    head: [['No', 'NISN', 'Nama', 'L/P', 'H', 'S', 'I', 'A', 'Total']], 
-                    body: tData, 
-                    theme: 'grid', 
-                    styles: {fontSize:9, cellPadding: 4}, 
-                    headStyles: {fillColor:[67,24,255], textColor: 255, halign: 'center'},
+                const tableBody = Object.values(matrix).map((d, i) => [
+                    i + 1, d.NISN, d.Nama, d.L_P, d.Hadir, d.Sakit, d.Izin, d.Alpha
+                ]);
+
+                doc.autoTable({
+                    startY: 230,
+                    head: [['No', 'NISN', 'Nama Siswa', 'L/P', 'Hadir', 'Sakit', 'Izin', 'Alpha']],
+                    body: tableBody,
+                    theme: 'grid',
+                    headStyles: { fillColor: [67, 24, 255], textColor: [255,255,255], halign: 'center' },
                     columnStyles: {
-                        0: {halign: 'center', cellWidth: 30},
-                        1: {cellWidth: 70},
-                        3: {halign: 'center', cellWidth: 30},
-                        4: {halign: 'center', cellWidth: 30},
-                        5: {halign: 'center', cellWidth: 30},
-                        6: {halign: 'center', cellWidth: 30},
-                        7: {halign: 'center', cellWidth: 30},
-                        8: {halign: 'center', fontStyle: 'bold', cellWidth: 40}
-                    }
+                        0: { halign: 'center', cellWidth: 30 },
+                        1: { halign: 'center', cellWidth: 60 },
+                        3: { halign: 'center', cellWidth: 30 },
+                        4: { halign: 'center', cellWidth: 40 },
+                        5: { halign: 'center', cellWidth: 40 },
+                        6: { halign: 'center', cellWidth: 40 },
+                        7: { halign: 'center', cellWidth: 40 }
+                    },
+                    styles: { fontSize: 9 }
                 });
+
+                const finalY = doc.lastAutoTable.finalY || 230;
+                const date = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+                const tempat = document.getElementById('pdf-tempat').value || 'Dawan, ';
                 
-                const y = doc.lastAutoTable.finalY + 30;
-                const tpt = document.getElementById('pdf-tempat').value;
-                const now = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+                doc.text(`${tempat}${date}`, pageWidth - 40, finalY + 30, {align: 'right'});
                 
-                doc.setFontSize(10);
+                doc.text("Mengetahui,", 40, finalY + 45);
+                doc.text("Kepala Sekolah,", 40, finalY + 60);
                 
-                doc.text("Mengetahui,", 100, y, {align: "center"}); 
-                doc.text("Kepala Sekolah", 100, y+15, {align: "center"});
-                if (ttdKepsekBase64) doc.addImage(ttdKepsekBase64, 'PNG', 50, y+20, 100, 60);
+                doc.text("Guru Mata Pelajaran,", pageWidth - 40, finalY + 60, {align: 'right'});
+
+                if (ttdKepsekBase64) doc.addImage(ttdKepsekBase64, 'PNG', 40, finalY + 65, 80, 50);
+                if (ttdGuruBase64) doc.addImage(ttdGuruBase64, 'PNG', pageWidth - 120, finalY + 65, 80, 50);
+
+                const kepsekNama = document.getElementById('pdf-kepsek-nama').value;
+                const kepsekNip = document.getElementById('pdf-kepsek-nip').value;
+                const guruNama = document.getElementById('pdf-guru-nama').value;
+                const guruNip = document.getElementById('pdf-guru-nip').value;
+
                 doc.setFont("helvetica", "bold");
-                doc.text(document.getElementById('pdf-kepsek-nama').value, 100, y+95, {align: "center"}); 
-                doc.setFont("helvetica", "normal");
-                doc.text(`NIP. ${document.getElementById('pdf-kepsek-nip').value}`, 100, y+110, {align: "center"});
+                doc.text(kepsekNama, 40, finalY + 130);
+                doc.text(guruNama, pageWidth - 40, finalY + 130, {align: 'right'});
                 
-                doc.text(`${tpt}${now}`, pageWidth - 100, y, {align: "center"}); 
-                doc.text("Guru Mata Pelajaran", pageWidth - 100, y+15, {align: "center"});
-                if (ttdGuruBase64) doc.addImage(ttdGuruBase64, 'PNG', pageWidth - 150, y+20, 100, 60);
-                doc.setFont("helvetica", "bold");
-                doc.text(document.getElementById('pdf-guru-nama').value, pageWidth - 100, y+95, {align: "center"}); 
                 doc.setFont("helvetica", "normal");
-                doc.text(`NIP. ${document.getElementById('pdf-guru-nip').value}`, pageWidth - 100, y+110, {align: "center"});
-                
-                doc.save("Laporan_Presensi.pdf");
+                doc.text(`NIP. ${kepsekNip}`, 40, finalY + 145);
+                doc.text(`NIP. ${guruNip}`, pageWidth - 40, finalY + 145, {align: 'right'});
+
+                doc.save("Rekap_Absensi.pdf");
+                window.showToast("Berhasil mencetak PDF!", "success");
             } catch (err) {
                 console.error(err);
-                window.showToast("Gagal memuat beberapa gambar (Kop/TTD). Pastikan URL gambar aktif atau internet lancar.", "error");
+                window.showToast("Gagal membuat PDF", "error");
             }
         };
 
         window.renderRekapSiswa = () => {
             if(!currentUser) return;
-            const s = currentUser;
-            let ava = s.foto || `https://api.dicebear.com/9.x/bottts/svg?seed=${s.nisn}`;
-            
-            document.getElementById('siswa-foto-besar').src = ava;
-            document.getElementById('siswa-nama-besar').innerText = s.namaLengkap;
-            document.getElementById('siswa-panggilan-besar').innerText = s.namaPanggilan ? `"${s.namaPanggilan}"` : '';
-            document.getElementById('siswa-nisn-besar').innerText = s.nisn;
-            document.getElementById('siswa-nis-besar').innerText = s.nis || '-';
-            document.getElementById('siswa-kelas-besar').innerText = s.kelas;
-            document.getElementById('siswa-ta-besar').innerText = window.formatTA(s.ta);
+            document.getElementById('siswa-nama-besar').innerText = currentUser.namaLengkap;
+            document.getElementById('siswa-panggilan-besar').innerText = currentUser.namaPanggilan ? `"${currentUser.namaPanggilan}"` : '-';
+            document.getElementById('siswa-nisn-besar').innerText = currentUser.nisn;
+            document.getElementById('siswa-nis-besar').innerText = currentUser.nis || '-';
+            document.getElementById('siswa-kelas-besar').innerText = currentUser.kelas || '-';
+            document.getElementById('siswa-ta-besar').innerText = window.formatTA(currentUser.ta);
+            document.getElementById('siswa-foto-besar').src = currentUser.foto || `https://api.dicebear.com/9.x/bottts/svg?seed=${currentUser.nisn}`;
 
-            let flatData = [];
-            stateAbsensi.forEach(a => {
-                if(a.ta === s.ta) {
-                    const match = (a.dataAbsen||[]).find(x => String(x.nisn) === String(s.nisn));
-                    if(match) flatData.push({ tgl: a.tanggal, stat: match.status });
+            const riwayat = [];
+            let h=0, s=0, i=0, a=0;
+            stateAbsensi.forEach(rek => {
+                const f = rek.dataAbsen.find(x => String(x.nisn) === String(currentUser.nisn));
+                if(f) {
+                    riwayat.push({tgl: rek.tanggal, stat: f.status});
+                    if(f.status==='Hadir') h++; else if(f.status==='Sakit') s++; else if(f.status==='Izin') i++; else a++;
                 }
             });
 
-            let H=0, S=0, I=0, A=0;
-            flatData.forEach(d => { if(d.stat==='Hadir')H++; else if(d.stat==='Sakit')S++; else if(d.stat==='Izin')I++; else if(d.stat==='Alpha')A++; });
-            
-            const stats = [
-                {k:'Hadir', v:H, c:'text-green-600', bg:'bg-green-100', ic:'fa-check-circle'},
-                {k:'Sakit', v:S, c:'text-blue-600', bg:'bg-blue-100', ic:'fa-procedures'},
-                {k:'Izin', v:I, c:'text-yellow-600', bg:'bg-yellow-100', ic:'fa-envelope-open-text'},
-                {k:'Alpha', v:A, c:'text-red-600', bg:'bg-red-100', ic:'fa-times-circle'}
-            ];
-            
-            document.getElementById('siswa-statistik').innerHTML = stats.map(st => `
-                <div class="glass-card p-4 text-center border-b-4 border-gray-100 flex flex-col items-center justify-center">
-                    <div class="w-10 h-10 rounded-full ${st.bg} ${st.c} flex items-center justify-center mb-2"><i class="fas ${st.ic}"></i></div>
-                    <h3 class="text-xl font-bold ${st.c}">${st.v}</h3>
-                    <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">${st.k}</p>
-                </div>`).join('');
+            document.getElementById('siswa-statistik').innerHTML = `
+                <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-100 text-center"><h4 class="text-2xl font-bold text-emerald-600">${h}</h4><p class="text-xs font-bold text-emerald-800 uppercase mt-1">Hadir</p></div>
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100 text-center"><h4 class="text-2xl font-bold text-blue-600">${s}</h4><p class="text-xs font-bold text-blue-800 uppercase mt-1">Sakit</p></div>
+                <div class="bg-amber-50 rounded-xl p-4 border border-amber-100 text-center"><h4 class="text-2xl font-bold text-amber-600">${i}</h4><p class="text-xs font-bold text-amber-800 uppercase mt-1">Izin</p></div>
+                <div class="bg-rose-50 rounded-xl p-4 border border-rose-100 text-center"><h4 class="text-2xl font-bold text-rose-600">${a}</h4><p class="text-xs font-bold text-rose-800 uppercase mt-1">Alpha</p></div>
+            `;
 
-            const tb = document.getElementById('tbody-siswa-riwayat'); tb.innerHTML = '';
-            if(!flatData.length) { tb.innerHTML = '<tr><td colspan="2" class="text-center py-4 text-gray-400 text-sm">Belum ada riwayat kehadiran.</td></tr>'; return; }
-            
-            flatData.sort((a,b)=>new Date(b.tgl)-new Date(a.tgl)).slice(0, 10).forEach(d => {
-                const bdg = d.stat==='Hadir'?'bg-green-100 text-green-700':d.stat==='Sakit'?'bg-blue-100 text-blue-700':d.stat==='Izin'?'bg-yellow-100 text-yellow-700':'bg-red-100 text-red-700';
-                tb.innerHTML += `<tr><td class="font-medium text-sm">${new Date(d.tgl).toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'short', year:'numeric'})}</td><td><span class="px-2 py-1 rounded text-xs font-bold ${bdg}">${d.stat}</span></td></tr>`;
+            const tb = document.getElementById('tbody-siswa-riwayat');
+            tb.innerHTML = '';
+            if(riwayat.length === 0) { tb.innerHTML = `<tr><td colspan="2" class="text-center text-gray-500 py-4">Belum ada data kehadiran.</td></tr>`; return; }
+            riwayat.sort((x,y)=>new Date(y.tgl)-new Date(x.tgl)).slice(0,10).forEach(r => {
+                const bg = r.stat==='Hadir'?'bg-emerald-100 text-emerald-700':r.stat==='Sakit'?'bg-blue-100 text-blue-700':r.stat==='Izin'?'bg-amber-100 text-amber-700':'bg-rose-100 text-rose-700';
+                tb.innerHTML += `<tr><td class="font-medium text-gray-700">${r.tgl}</td><td><span class="px-2 py-1 rounded text-xs font-bold ${bg}">${r.stat}</span></td></tr>`;
             });
         };
 
@@ -1612,28 +1604,35 @@
             document.getElementById('profil-foto-base64').value = currentUser.foto || '';
         };
 
-        window.simpanFirstLogin = async () => {
-            const pang = document.getElementById('first-panggilan').value;
-            const fto = document.getElementById('first-foto-base64').value;
-            if(!pang || !fto) { window.showToast("Wajib upload foto wajah & nama panggilan", "warning"); return; }
+        window.simpanProfilSiswa = async () => {
+            if(!currentUser) return;
+            const b64 = document.getElementById('profil-foto-base64').value;
+            const pgl = document.getElementById('profil-panggilan').value;
             
             const idx = stateSiswa.findIndex(s => String(s.nisn) === String(currentUser.nisn));
             if(idx > -1) {
-                stateSiswa[idx].namaPanggilan = pang; stateSiswa[idx].foto = fto; currentUser = stateSiswa[idx];
+                stateSiswa[idx].foto = b64; stateSiswa[idx].namaPanggilan = pgl;
                 await DataService.simpanSiswa(stateSiswa);
-                window.tutupModal('modal-first-login');
-                renderMenus(); window.bukaHalaman('siswa-rekap'); window.showToast("Profil tersimpan! Selamat Datang.");
+                currentUser = stateSiswa[idx];
+                localStorage.setItem('session', JSON.stringify({role: 'siswa', nisn: currentUser.nisn}));
+                renderMenus(); window.showToast("Profil berhasil disimpan!");
             }
         };
 
-        window.simpanProfilSiswa = async () => {
+        window.simpanFirstLogin = async () => {
+            const b64 = document.getElementById('first-foto-base64').value;
+            const pgl = document.getElementById('first-panggilan').value;
+            
+            if(!b64 || !pgl) { window.showToast("Harap isi nama panggilan dan unggah foto!", "error"); return; }
+            
             const idx = stateSiswa.findIndex(s => String(s.nisn) === String(currentUser.nisn));
             if(idx > -1) {
-                stateSiswa[idx].namaPanggilan = document.getElementById('profil-panggilan').value;
-                stateSiswa[idx].foto = document.getElementById('profil-foto-base64').value;
-                currentUser = stateSiswa[idx];
+                stateSiswa[idx].foto = b64; stateSiswa[idx].namaPanggilan = pgl;
                 await DataService.simpanSiswa(stateSiswa);
-                window.showToast("Profil berhasil diperbarui!"); renderMenus();
+                currentUser = stateSiswa[idx];
+                window.tutupModal('modal-first-login');
+                window.showToast(`Siap, ${pgl}! Selamat datang.`);
+                renderMenus(); window.bukaHalaman('siswa-rekap');
             }
         };
     </script>
